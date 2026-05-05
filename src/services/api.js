@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE = 'http://localhost:5000/api';
+const BASE = 'http://localhost:8080/api';
 
 // Attach JWT token to every request
 const http = axios.create({ baseURL: BASE });
