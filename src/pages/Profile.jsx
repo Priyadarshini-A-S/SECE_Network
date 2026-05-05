@@ -55,7 +55,7 @@ const Profile = () => {
 
   const handleLike = async (postId) => {
     try {
-      const response = await api.posts.like(postId, user.id);
+      const response = await api.posts.like(postId);
       setPosts(posts.map(p => p.id === postId ? response.data : p));
     } catch (error) {
       console.error('Failed to like post:', error);

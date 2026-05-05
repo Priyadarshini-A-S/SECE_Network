@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  name      String
+  email     String   @unique
+  password  String
+  bio       String?
+  avatar    String?
+  domains   String[]
+  skills    String[]
+  createdAt DateTime @default(now())
+
+  posts              Post[]
+  comments           Comment[]
+  likes              Like[]
+  sentConnections    Connection[]     @relation("ConnectionSender")
+  receivedConnections Connection[]   @relation("ConnectionReceiver")
+  sentMessages       Message[]       @relation("MessageSender")
+  receivedMessages   Message[]       @relation("MessageReceiver")
+  teammateRequests   TeammateRequest[] @relation("RequesterRequests")
+  groupMembers       GroupMember[]
+  createdGroups      Group[]
+  groupMessages      GroupMessage[]
+}
+
+model Post {
+  id                 String    @id @default(uuid())
+  userId             String
+  content            String
+  domain             String
+  type               PostType  @default(NORMAL)
+  lookingForTeammates Boolean  @default(false)
+  createdAt          DateTime  @default(now())
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments           Comment[]
+  likes              Like[]
+  teammateRequests   TeammateRequest[]
+}
+
+enum PostType {
+  NORMAL
+  LOOKING_FOR_TEAMMATE
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model Connection {
+  id         String           @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     ConnectionStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+
+  sender     User             @relation("ConnectionSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User             @relation("ConnectionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  text       String
+  createdAt  DateTime @default(now())
+
+  sender     User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User     @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model TeammateRequest {
+  id          String                @id @default(uuid())
+  postId      String
+  requesterId String
+  status      TeammateRequestStatus @default(PENDING)
+  createdAt   DateTime              @default(now())
+
+  post        Post                  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  requester   User                  @relation("RequesterRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, requesterId])
+}
+
+enum TeammateRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Group {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  groupType   GroupType     @default(PROJECT)
+  createdBy   String
+  postId      String?       @unique
+  createdAt   DateTime      @default(now())
+
+  creator     User          @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  members     GroupMember[]
+  messages    GroupMessage[]
+}
+
+model GroupMessage {
+  id        String   @id @default(uuid())
+  groupId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum GroupType {
+  HACKATHON
+  PAPER_PRESENTATION
+  PROJECT
+}
+
+model GroupMember {
+  id        String      @id @default(uuid())
+  groupId   String
+  userId    String
+  role      MemberRole  @default(MEMBER)
+  joinedAt  DateTime    @default(now())
+
+  group     Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+enum MemberRole {
+  ADMIN
+  MEMBER
+}

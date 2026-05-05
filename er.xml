@@ -1,0 +1,57 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="ER Diagram">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Users -->
+        <mxCell id="users" value="Users&#xa;PK user_id&#xa;name&#xa;email&#xa;password&#xa;domain&#xa;created_at" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="100" width="200" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- Posts -->
+        <mxCell id="posts" value="Posts&#xa;PK post_id&#xa;FK user_id&#xa;content&#xa;type&#xa;created_at" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="80" width="200" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Requests -->
+        <mxCell id="requests" value="TeammateRequests&#xa;PK request_id&#xa;FK post_id&#xa;FK requester_id&#xa;status&#xa;created_at" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="550" y="80" width="230" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- Groups -->
+        <mxCell id="groups" value="Groups&#xa;PK group_id&#xa;name&#xa;FK created_by&#xa;created_at" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="300" width="200" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Members -->
+        <mxCell id="members" value="GroupMembers&#xa;PK id&#xa;FK group_id&#xa;FK user_id&#xa;role" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="550" y="300" width="220" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Connections -->
+        <mxCell id="u_p" style="endArrow=block;" edge="1" parent="1" source="users" target="posts">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p_r" style="endArrow=block;" edge="1" parent="1" source="posts" target="requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="u_r" style="endArrow=block;" edge="1" parent="1" source="users" target="requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_m" style="endArrow=block;" edge="1" parent="1" source="groups" target="members">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="u_m" style="endArrow=block;" edge="1" parent="1" source="users" target="members">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
